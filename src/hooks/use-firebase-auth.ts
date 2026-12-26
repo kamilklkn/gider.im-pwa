@@ -50,7 +50,7 @@ export const useFirebaseAuth = (): UseFirebaseAuthReturn => {
 			},
 			(err) => {
 				console.error('❌ Auth state change hatası:', err);
-				setError(err);
+				setError(err as AuthError);
 				setLoading(false);
 			},
 		);

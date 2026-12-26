@@ -99,6 +99,16 @@ export default defineConfig(({ mode }) => {
     ],
     build: {
       sourcemap: process.env.NODE_ENV === "development",
+      rollupOptions: {
+        output: {
+          // Workbox refuses to precache files over 2 MiB and fails the build,
+          // so keep the big libraries out of the main chunk
+          manualChunks: {
+            firebase: ["firebase/app", "firebase/auth", "firebase/firestore"],
+            charts: ["recharts"],
+          },
+        },
+      },
     },
     resolve: {
       alias: {

@@ -1,11 +1,9 @@
 import {
-	collection,
 	doc,
 	getDoc,
 	getDocs,
 	addDoc,
 	updateDoc,
-	deleteDoc,
 	query,
 	where,
 	orderBy,
@@ -14,7 +12,6 @@ import {
 	type QuerySnapshot,
 	type DocumentSnapshot,
 } from 'firebase/firestore';
-import { db } from '@/firebase';
 import {
 	entriesCollection,
 	entryGroupsCollection,

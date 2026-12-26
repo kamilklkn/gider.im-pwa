@@ -15,7 +15,8 @@ export interface FirebaseEntry {
   tagId: string | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;
-  isDeleted: boolean;
+  // createEntry bu alanı yazmıyor; yalnızca deleteEntry sonrası bulunur
+  isDeleted?: boolean;
 }
 
 // Entry Group Collection Type
