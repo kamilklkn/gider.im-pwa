@@ -291,6 +291,20 @@ export const generateOccurrences = (recurringConfig: TRecurringConfigRow, exclus
 	return occurences;
 };
 
+/**
+ * Splits a recurring series right before the given occurrence (1-based index).
+ *
+ * `interval` is counted in frequency units (weeks/months/years), not in occurrences,
+ * so the number of occurrences has to be multiplied by `every`.
+ */
+export const splitInterval = (config: { interval: number | null; every: number | null }, index: number) => {
+	const before = (index - 1) * (config.every || 1);
+	return {
+		before,
+		after: config.interval ? config.interval - before : 0, // 0 means infinite
+	};
+};
+
 // needs a hard refactor
 export const populateEntries = (entries: Readonly<TEntryRow[]>, recurringConfigs: Readonly<TRecurringConfigRow[]>) => {
 	// console.time("populateEntries");
@@ -914,13 +928,15 @@ export async function deleteEntry(entry: TPopulatedEntry, withSubsequents = fals
 					});
 				});
 
-			// modify main entry's endDate and internal
+			const { before } = splitInterval({ interval: entry.interval, every: entry.config?.every ?? 1 }, entry.index);
+
+			// modify main entry's endDate and interval
 			evolu.update("recurringConfig", {
 				id: entry.recurringConfigId,
 				endDate: entry.date,
 				every: entry.config?.every || 1,
-				interval: entry.index - 1,
-				isDeleted: entry.index - 1 === 0, // if it's the last one, mark as deleted
+				interval: before,
+				isDeleted: before === 0, // if it's the last one, mark as deleted
 			});
 		}
 	}
@@ -1018,13 +1034,15 @@ export async function editEntry(
 			reason: "deletion",
 		});
 
+		const { before, after } = splitInterval(entry.config, entry.index);
+
 		// stop old recurring config and delete if needed
 		evolu.update("recurringConfig", {
 			id: entry.recurringConfigId,
 			endDate: entry.date,
 			every: entry.config.every || 1,
-			interval: entry.index - 1,
-			isDeleted: entry.index - 1 === 0,
+			interval: before,
+			isDeleted: before === 0,
 		});
 
 		// create new recurring config
@@ -1033,7 +1051,7 @@ export async function editEntry(
 			startDate: entry.date,
 			endDate: entry.config.endDate,
 			every: entry.config.every || 1,
-			interval: entry.config.interval ? entry.config.interval - entry.index + 1 : 0,
+			interval: after,
 		});
 
 		// new entry

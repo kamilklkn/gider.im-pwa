@@ -31,7 +31,7 @@ export const useFirebaseEntries = (userId: string | null): UseFirebaseEntriesRet
 		const unsubscribe = onSnapshot(
 			q,
 			(snapshot: QuerySnapshot<FirebaseEntry>) => {
-				const entriesData = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() } as FirebaseEntry));
+				const entriesData = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
 				setEntries(entriesData);
 				setLoading(false);
 				setError(null);
